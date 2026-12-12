@@ -19,46 +19,46 @@ export default async function GenerationsPage({ searchParams }: PageProps<"/medi
 
   return (
     <>
-      <div className="page-head">
+      <div className="ad-page-head">
         <div>
           <h1>Generation ledger</h1>
           <p>Every call to Gemini, including drafts nobody posted. Read-only: the ledger is the rate-limit record, so its rows are never edited.</p>
         </div>
-        <div className="form-actions">
-          <div className="tabs">
+        <div className="ad-form-actions">
+          <div className="ad-tabs">
             <Link href="/media">Posts</Link>
             <Link href="/media/generations" aria-current="page">Generation ledger</Link>
           </div>
         </div>
       </div>
 
-      <div className="toolbar">
-        <div className="tabs">
+      <div className="ad-toolbar">
+        <div className="ad-tabs">
           {Object.entries(STATUSES).map(([k, v]) => (
             <Link key={k} href={`/media/generations?status=${k}`} aria-current={status === k ? "page" : undefined}>{v}</Link>
           ))}
         </div>
       </div>
 
-      <section className="card card--flush">
-        <div className="table-wrap">
+      <section className="ad-card ad-card--flush">
+        <div className="ad-table-wrap">
           <table>
-            <thead><tr><th className="r">#</th><th>What Gemini wrote</th><th>Prompt</th><th>Model</th><th>Requested by</th><th>Status</th><th>When</th></tr></thead>
+            <thead><tr><th className="ad-r">#</th><th>What Gemini wrote</th><th>Prompt</th><th>Model</th><th>Requested by</th><th>Status</th><th>When</th></tr></thead>
             <tbody>
               {rows.map((g) => (
                 <tr key={g.id}>
-                  <td className="r muted">{g.id}</td>
-                  <td className="clip"><span className="joke"><span className="joke__setup">{g.setup}</span> <span className="joke__punch">{g.punchline}</span></span><div className="person__sub">{g.category}</div></td>
-                  <td>{g.prompt ? `“${g.prompt}”` : <span className="muted">—</span>}</td>
-                  <td className="mono muted" style={{ fontSize: 12 }}>{g.model}</td>
+                  <td className="ad-r ad-muted">{g.id}</td>
+                  <td className="ad-clip"><span className="ad-joke"><span className="ad-joke__setup">{g.setup}</span> <span className="ad-joke__punch">{g.punchline}</span></span><div className="ad-person__sub">{g.category}</div></td>
+                  <td>{g.prompt ? `“${g.prompt}”` : <span className="ad-muted">—</span>}</td>
+                  <td className="ad-mono ad-muted" style={{ fontSize: 12 }}>{g.model}</td>
                   <td><Link href={`/users/${g.user_id}`}>{fullName(g.first_name, g.last_name)}</Link></td>
-                  <td>{g.posted_id ? <Link className="badge badge--accent" href={`/media/${g.posted_id}`}>Posted #{g.posted_id}</Link> : <span className="badge">Discarded</span>}</td>
-                  <td className="muted">{ago(g.created_at)}</td>
+                  <td>{g.posted_id ? <Link className="ad-badge ad-badge--accent" href={`/media/${g.posted_id}`}>Posted #{g.posted_id}</Link> : <span className="ad-badge">Discarded</span>}</td>
+                  <td className="ad-muted">{ago(g.created_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {rows.length === 0 ? <p className="empty">Nothing here.</p> : null}
+          {rows.length === 0 ? <p className="ad-empty">Nothing here.</p> : null}
         </div>
         <Pager page={page} pageSize={PAGE_SIZE} total={total} path="/media/generations" params={{ status }} />
       </section>

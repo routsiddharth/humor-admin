@@ -16,8 +16,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   if (await getAdmin()) redirect(next);
 
-  // Signed in, but not an admin: say so plainly instead of looping them
-  // through Google again with the same account.
+  // Signed in, but not on the staff list: say so plainly instead of looping
+  // them through Google again with the same account.
   const supabase = await createClient();
   const {
     data: { user },
@@ -33,21 +33,19 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
         {user ? (
           <>
-            <h1 className="login__title">No access</h1>
+            <h1 className="login__title">This account isn&rsquo;t on the staff list</h1>
             <p className="login__copy">
-              You are signed in as <strong>{user.email}</strong>, which is not a superadmin. Only
-              profiles with <code>is_superadmin = true</code> can open this panel.
+              You&rsquo;re signed in as <strong>{user.email}</strong>. Ask an existing admin to add you,
+              then sign in again.
             </p>
             <form action={signOut}>
-              <button className="btn btn--wide">Sign out and use another account</button>
+              <button className="btn btn--wide">Use a different account</button>
             </form>
           </>
         ) : (
           <>
-            <h1 className="login__title">Restricted area</h1>
-            <p className="login__copy">
-              Sign in with Google. Access is limited to superadmin accounts.
-            </p>
+            <h1 className="login__title">Staff sign-in</h1>
+            <p className="login__copy">Use your Google account.</p>
             <GoogleButton next={next} />
           </>
         )}

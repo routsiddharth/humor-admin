@@ -5,7 +5,7 @@ import { avatarUrl, initials } from "@/lib/avatar";
 export function Avatar({ first, last, path, size }: { first?: string | null; last?: string | null; path?: string | null; size?: "lg" }) {
   const url = avatarUrl(path);
   return (
-    <span className={`avatar${size === "lg" ? " avatar--lg" : ""}`} aria-hidden="true">
+    <span className={`ad-avatar${size === "lg" ? " ad-avatar--lg" : ""}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {url ? <img src={url} alt="" /> : initials(first, last)}
     </span>
@@ -13,25 +13,25 @@ export function Avatar({ first, last, path, size }: { first?: string | null; las
 }
 
 export function Stars({ value, count }: { value: number | null; count?: number }) {
-  if (value == null) return <span className="muted">unrated</span>;
+  if (value == null) return <span className="ad-muted">unrated</span>;
   const full = Math.round(value);
   return (
-    <span className="stars" title={`${value.toFixed(2)} stars`}>
-      <span className="stars__on" aria-hidden="true">{"★".repeat(full)}</span>
-      <span className="stars__off" aria-hidden="true">{"★".repeat(5 - full)}</span>{" "}
+    <span className="ad-stars" title={`${value.toFixed(2)} stars`}>
+      <span className="ad-stars__on" aria-hidden="true">{"★".repeat(full)}</span>
+      <span className="ad-stars__off" aria-hidden="true">{"★".repeat(5 - full)}</span>{" "}
       {value.toFixed(1)}
-      {count != null ? <span className="muted"> · {count}</span> : null}
+      {count != null ? <span className="ad-muted"> · {count}</span> : null}
     </span>
   );
 }
 
-const SOURCE_LABEL = { human: "Human", ai: "AI", meme: "Meme" } as const;
+const SOURCE_LABEL = { human: "Human", ai: "AI" } as const;
 
-export function SourceBadge({ source, kind }: { source: string; kind?: string }) {
-  const key = kind === "image" ? "meme" : source === "ai" ? "ai" : "human";
+export function SourceBadge({ source }: { source: string }) {
+  const key = source === "ai" ? "ai" : "human";
   return (
-    <span className="badge">
-      <span className={`dot bg-${key}`} />
+    <span className="ad-badge">
+      <span className={`ad-dot ad-bg-${key}`} />
       {SOURCE_LABEL[key]}
     </span>
   );
@@ -45,22 +45,21 @@ export function Pager({ page, pageSize, total, params, path }:
   const from = total ? (page - 1) * pageSize + 1 : 0;
   const to = Math.min(total, page * pageSize);
   return (
-    <div className="pager">
-      <span className="num">{from}–{to} of {total}</span>
-      <div className="pager__links">
-        {page > 1 ? <Link className="btn btn--sm" href={href(page - 1)}>Previous</Link> : null}
-        {page < pages ? <Link className="btn btn--sm" href={href(page + 1)}>Next</Link> : null}
+    <div className="ad-pager">
+      <span className="ad-num">{from}–{to} of {total}</span>
+      <div className="ad-pager__links">
+        {page > 1 ? <Link className="ad-btn ad-btn--sm" href={href(page - 1)}>Previous</Link> : null}
+        {page < pages ? <Link className="ad-btn ad-btn--sm" href={href(page + 1)}>Next</Link> : null}
       </div>
     </div>
   );
 }
 
-export function JokeText({ setup, punchline, kind }: { setup: string | null; punchline?: string | null; kind?: string }) {
-  if (kind === "image") return <span className="muted">[image meme]</span>;
+export function JokeText({ setup, punchline }: { setup: string | null; punchline?: string | null }) {
   return (
-    <span className="joke">
-      <span className="joke__setup">{setup}</span>
-      {punchline ? <> <span className="joke__punch">{punchline}</span></> : null}
+    <span className="ad-joke">
+      <span className="ad-joke__setup">{setup}</span>
+      {punchline ? <> <span className="ad-joke__punch">{punchline}</span></> : null}
     </span>
   );
 }

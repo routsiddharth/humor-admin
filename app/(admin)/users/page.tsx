@@ -21,63 +21,63 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
 
   return (
     <>
-      <div className="page-head">
+      <div className="ad-page-head">
         <div>
           <h1>Users</h1>
           <p>Every account that has signed in, with its profile and what it has done. Read-only — profiles belong to their owners.</p>
         </div>
       </div>
 
-      <form className="toolbar" role="search">
-        <input className="input grow" type="search" name="q" defaultValue={q} placeholder="Search name or email" aria-label="Search users" />
-        <select className="select" name="sort" defaultValue={sort} aria-label="Sort">
+      <form className="ad-toolbar" role="search">
+        <input className="ad-input ad-grow" type="search" name="q" defaultValue={q} placeholder="Search name or email" aria-label="Search users" />
+        <select className="ad-select" name="sort" defaultValue={sort} aria-label="Sort">
           {Object.entries(SORT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <button className="btn">Apply</button>
+        <button className="ad-btn">Apply</button>
       </form>
 
-      <section className="card card--flush">
-        <div className="table-wrap">
+      <section className="ad-card ad-card--flush">
+        <div className="ad-table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Person</th>
                 <th>Joined</th>
                 <th>Last sign-in</th>
-                <th className="r">Posts</th>
-                <th className="r">Ratings</th>
-                <th className="r">Avg given</th>
-                <th className="r">Showdown</th>
-                <th className="r">Gemini</th>
+                <th className="ad-r">Posts</th>
+                <th className="ad-r">Ratings</th>
+                <th className="ad-r">Avg given</th>
+                <th className="ad-r">Showdown</th>
+                <th className="ad-r">Gemini</th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
                   <td>
-                    <Link href={`/users/${u.id}`} className="person">
+                    <Link href={`/users/${u.id}`} className="ad-person">
                       <Avatar first={u.first_name} last={u.last_name} path={u.avatar_path} />
-                      <span className="person__text">
-                        <span className="row-link">{u.first_name ? fullName(u.first_name, u.last_name) : <span className="muted">Not onboarded</span>}</span>
-                        {u.is_superadmin ? <> <span className="badge badge--accent">superadmin</span></> : null}
-                        <span className="person__sub" style={{ display: "block" }}>{u.email}</span>
+                      <span className="ad-person__text">
+                        <span className="ad-row-link">{u.first_name ? fullName(u.first_name, u.last_name) : <span className="ad-muted">Not onboarded</span>}</span>
+                        {u.is_superadmin ? <> <span className="ad-badge ad-badge--accent">superadmin</span></> : null}
+                        <span className="ad-person__sub" style={{ display: "block" }}>{u.email}</span>
                       </span>
                     </Link>
                   </td>
                   <td>{date(u.created_at)}</td>
                   <td>{ago(u.last_sign_in_at)}</td>
-                  <td className="r">{u.posts}{u.ai_posts ? <span className="muted"> ({u.ai_posts} AI)</span> : null}</td>
-                  <td className="r">{u.ratings}</td>
-                  <td className="r">{u.avg_given ? `${fixed(u.avg_given)}★` : "—"}</td>
-                  <td className="r">{u.votes}</td>
-                  <td className="r">{u.generations}</td>
+                  <td className="ad-r">{u.posts}{u.ai_posts ? <span className="ad-muted"> ({u.ai_posts} AI)</span> : null}</td>
+                  <td className="ad-r">{u.ratings}</td>
+                  <td className="ad-r">{u.avg_given ? `${fixed(u.avg_given)}★` : "—"}</td>
+                  <td className="ad-r">{u.votes}</td>
+                  <td className="ad-r">{u.generations}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {users.length === 0 ? <p className="empty">No users match “{q}”.</p> : null}
+          {users.length === 0 ? <p className="ad-empty">No users match “{q}”.</p> : null}
         </div>
-        <div className="pager"><span>{users.length} {users.length === 1 ? "person" : "people"}</span></div>
+        <div className="ad-pager"><span>{users.length} {users.length === 1 ? "person" : "people"}</span></div>
       </section>
     </>
   );

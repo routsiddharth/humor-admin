@@ -20,17 +20,17 @@ const LINKS = [
 export function Nav() {
   const pathname = usePathname();
   return (
-    <nav className="nav" aria-label="Admin">
-      <div className="nav__label">Database</div>
+    <nav className="ad-subnav" aria-label="Admin">
+      <span className="ad-subnav__label">Admin</span>
       {LINKS.map((link) => {
         const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
         return (
-          <Link key={link.href} href={link.href} className="nav__link" aria-current={active ? "page" : undefined}>
+          <Link key={link.href} href={link.href} className="ad-subnav__link" aria-current={active ? "page" : undefined}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={link.icon} />
             </svg>
             {link.label}
-            {link.note ? <span className="nav__note">{link.note}</span> : null}
+            {link.note ? <span className="ad-subnav__note">{link.note}</span> : null}
           </Link>
         );
       })}

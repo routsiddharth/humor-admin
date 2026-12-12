@@ -47,5 +47,5 @@ export function Tooltips() {
     };
   }, []);
 
-  return <div ref={ref} className="tip" role="tooltip" hidden />;
+  return <div ref={ref} className="ad-tip" role="tooltip" hidden />;
 }

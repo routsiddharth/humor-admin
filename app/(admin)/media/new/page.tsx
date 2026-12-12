@@ -11,17 +11,17 @@ export default async function NewMediaPage() {
   const categories = await listCategories();
   return (
     <>
-      <div className="crumbs"><Link href="/media">AI media</Link> /</div>
-      <div className="page-head">
+      <div className="ad-crumbs"><Link href="/media">AI media</Link> /</div>
+      <div className="ad-page-head">
         <div>
           <h1>New AI joke</h1>
           <p>
-            Draft one with Gemini — the same prompt and model chain as the public Generate page, logged to the
+            Draft one with the same live chain as the public writers’ room, logged to the
             ledger — then edit and publish. Or fill the fields in by hand. It is posted under your name.
           </p>
         </div>
       </div>
-      <section className="card" style={{ maxWidth: 720 }}>
+      <section className="ad-card" style={{ maxWidth: 720 }}>
         <CreateForm categories={categories} />
       </section>
     </>

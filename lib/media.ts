@@ -25,18 +25,27 @@ export type AiJoke = {
   elo: number | null;
   wins: number;
   losses: number;
+  chain_id: number | null;
+  chain_name: string | null;
 };
 
 const COLUMNS = `
   j.id::int, j.setup, j.punchline, j.category, j.prompt, j.model, j.generation_id::int, j.created_at,
   j.rating_avg::float, j.rating_count, j.author_id, p.first_name, p.last_name,
   case when s.completed > 0 then s.rating::float end as elo,
-  coalesce(s.wins, 0) as wins, coalesce(s.losses, 0) as losses`;
+  coalesce(s.wins, 0) as wins, coalesce(s.losses, 0) as losses,
+  g.chain_id::int, c.name as chain_name`;
+
+// A joke knows its chain only through the generation it was posted from.
+const CHAIN_JOINS = `
+  left join public.generations g on g.id = j.generation_id
+  left join public.prompt_chains c on c.id = g.chain_id`;
 
 const FROM = `
   from public.jokes j
   left join public.profiles p on p.id = j.author_id
-  left join public.showdown_joke_stats s on s.joke_id = j.id`;
+  left join public.showdown_joke_stats s on s.joke_id = j.id
+  ${CHAIN_JOINS}`;
 
 export const MEDIA_SORTS = {
   newest: "j.created_at desc",
@@ -49,28 +58,30 @@ export type MediaSort = keyof typeof MEDIA_SORTS;
 
 export const PAGE_SIZE = 25;
 
-export async function listAiJokes({ q, category, model, sort, page }:
-  { q: string; category: string; model: string; sort: MediaSort; page: number }) {
+export async function listAiJokes({ q, category, model, chain, sort, page }:
+  { q: string; category: string; model: string; chain: number | null; sort: MediaSort; page: number }) {
   await assertAdmin();
   const where = `
     where j.source = 'ai'
       and ($1 = '' or j.setup ilike '%' || $1 || '%' or j.punchline ilike '%' || $1 || '%'
                    or coalesce(j.prompt, '') ilike '%' || $1 || '%')
       and ($2 = '' or j.category = $2)
-      and ($3 = '' or j.model = $3)`;
-  const params = [q, category, model];
-  const [rows, count, facets] = await Promise.all([
+      and ($3 = '' or j.model = $3)
+      and ($4::bigint is null or g.chain_id = $4)`;
+  const params = [q, category, model, chain];
+  const [rows, count, facets, chains] = await Promise.all([
     query<AiJoke>(
       `select ${COLUMNS} ${FROM} ${where} order by ${MEDIA_SORTS[sort]}, j.id desc
-        limit ${PAGE_SIZE} offset $4`,
+        limit ${PAGE_SIZE} offset $5`,
       [...params, (page - 1) * PAGE_SIZE]),
-    one<{ n: number }>(`select count(*)::int as n from public.jokes j ${where}`, params),
+    one<{ n: number }>(`select count(*)::int as n from public.jokes j ${CHAIN_JOINS} ${where}`, params),
     one<{ categories: string[]; models: string[] }>(
       `select coalesce(array_agg(distinct category order by category), '{}') as categories,
               coalesce(array_agg(distinct model order by model), '{}')       as models
          from public.jokes where source = 'ai'`),
+    query<{ id: number; name: string }>(`select id::int, name from public.prompt_chains order by name`),
   ]);
-  return { rows, total: count?.n ?? 0, categories: facets?.categories ?? [], models: facets?.models ?? [] };
+  return { rows, total: count?.n ?? 0, categories: facets?.categories ?? [], models: facets?.models ?? [], chains };
 }
 
 export async function getAiJoke(id: number) {
