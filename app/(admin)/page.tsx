@@ -1,7 +1,5 @@
-import Link from "next/link";
-
 import { JokeText, SourceBadge } from "@/components/bits";
-import { ActivityColumns, CategoryBars, CriticStrip, FunnelBars, Heatmap, StarHistograms } from "@/components/charts";
+import { ActivityColumns, CategoryBars, StarHistograms } from "@/components/charts";
 import { requireAdmin } from "@/lib/dal";
 import { fixed, num, pct } from "@/lib/format";
 import { getOverview, type Ranked } from "@/lib/stats";
@@ -81,7 +79,7 @@ export default async function OverviewPage() {
           value={num(t.posts_7d)}
           meta={<span className={postDelta > 0 ? "ad-delta--up" : postDelta < 0 ? "ad-delta--down" : ""}>{postDelta >= 0 ? "+" : ""}{postDelta} vs prior week</span>}
         />
-        <Tile label="All jokes" value={num(t.human_jokes + t.ai_jokes)} meta={`${num(t.human_jokes)} human · ${num(t.ai_jokes)} AI`} />
+        <Tile label="All posts" value={num(t.human_jokes + t.ai_jokes + t.memes)} meta={`${num(t.memes)} memes · ${num(t.ai_jokes)} AI`} />
         <Tile label="Star ratings" value={num(t.ratings)} meta={siteAvg ? `${siteAvg.toFixed(2)}★ site average` : "none yet"} />
         <Tile label="Showdown votes" value={num(t.votes)} meta="blind head-to-heads" />
         <Tile label="Gemini calls" value={num(t.generations)} meta={`${pct(o.funnel.posted, o.funnel.generated)} got posted`} />
@@ -89,7 +87,7 @@ export default async function OverviewPage() {
 
       {/* ---------- rhythm ---------- */}
       <h2 className="ad-section-title">Rhythm</h2>
-      <div className="ad-grid ad-grid--2">
+      <div className="ad-grid">
         <section className="ad-card">
           <div className="ad-card__head">
             <div>
@@ -99,15 +97,6 @@ export default async function OverviewPage() {
           </div>
           <ActivityColumns days={o.days} />
         </section>
-        <section className="ad-card">
-          <div className="ad-card__head">
-            <div>
-              <div className="ad-card__title">When people show up</div>
-              <div className="ad-card__sub">Every action ever, by weekday and hour (Eastern)</div>
-            </div>
-          </div>
-          <Heatmap cells={o.heat} />
-        </section>
       </div>
 
       {/* ---------- taste ---------- */}
@@ -115,96 +104,23 @@ export default async function OverviewPage() {
       <section className="ad-card">
         <div className="ad-card__head">
           <div>
-            <div className="ad-card__title">How human and AI jokes get rated</div>
-            <div className="ad-card__sub">Share of star ratings at each level — same scale on both</div>
+            <div className="ad-card__title">How each kind of post gets rated</div>
+            <div className="ad-card__sub">Share of star ratings at each level — same scale across all three</div>
           </div>
         </div>
         <StarHistograms rows={o.stars} />
       </section>
 
-      <div className="ad-grid ad-grid--2" style={{ marginTop: 16 }}>
-        <section className="ad-card">
-          <div className="ad-card__head">
-            <div>
-              <div className="ad-card__title">The critic spectrum</div>
-              <div className="ad-card__sub">Each dot is a person, placed at the average star rating they give</div>
-            </div>
-          </div>
-          <CriticStrip critics={o.critics} siteAvg={siteAvg} />
-        </section>
-        <section className="ad-card">
-          <div className="ad-card__head">
-            <div>
-              <div className="ad-card__title">Most divisive jokes</div>
-              <div className="ad-card__sub">Widest spread of star ratings — people love it or hate it</div>
-            </div>
-          </div>
-          {o.divisive.length ? o.divisive.map((d, i) => (
-            <div key={d.id} className="ad-rank">
-              <span className="ad-rank__n">{i + 1}</span>
-              <div>
-                <JokeText setup={d.setup} punchline={d.punchline} />
-                <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
-                  <SourceBadge source={d.source} />
-                  <span className="ad-muted" style={{ fontSize: 12 }}>{d.category}</span>
-                </div>
-              </div>
-              <div className="ad-rank__score">
-                <div className="ad-mini-dist" aria-label={`Ratings 1 to 5 stars: ${d.dist.join(", ")}`}>
-                  {d.dist.map((n, s) => (
-                    <span key={s} style={{ height: `${(n / Math.max(...d.dist)) * 100}%` }} data-tip={`${s + 1}★ × ${n}`} />
-                  ))}
-                </div>
-                <small>±{d.sd.toFixed(2)} · {d.n} votes</small>
-              </div>
-            </div>
-          )) : <p className="ad-empty">Needs posts with at least two ratings.</p>}
-        </section>
-      </div>
 
       {/* ---------- showdown ---------- */}
       <h2 className="ad-section-title">Showdown ladder</h2>
-      <div className="ad-grid ad-grid--2">
+      <div className="ad-grid">
         <section className="ad-card">
           <div className="ad-card__head"><div className="ad-card__title">Top of the Elo ladder</div></div>
           <Ladder rows={o.top} />
         </section>
-        <section className="ad-card">
-          <div className="ad-card__head"><div className="ad-card__title">Bottom of the ladder</div></div>
-          <Ladder rows={o.bottom} startAt={null} />
-        </section>
       </div>
 
-      {/* ---------- AI ---------- */}
-      <h2 className="ad-section-title">AI output</h2>
-      <div className="ad-grid ad-grid--3">
-        <section className="ad-card ad-span-2">
-          <div className="ad-card__head">
-            <div>
-              <div className="ad-card__title">From prompt to punchline</div>
-              <div className="ad-card__sub">How many Gemini drafts survive each step</div>
-            </div>
-            <Link href="/media/generations" className="ad-btn ad-btn--sm">Ledger</Link>
-          </div>
-          <FunnelBars funnel={o.funnel} />
-        </section>
-        <section className="ad-card">
-          <div className="ad-card__head"><div className="ad-card__title">What people ask for</div></div>
-          {o.topics.length ? (
-            <ol className="ad-hbars" style={{ listStyle: "none" }}>
-              {o.topics.map((tp) => (
-                <li key={tp.topic} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>“{tp.topic}”</span>
-                  <span className="ad-muted ad-num">{tp.n}</span>
-                </li>
-              ))}
-            </ol>
-          ) : <p className="ad-muted">Every session ran without a topic.</p>}
-          <div className="ad-muted" style={{ fontSize: 12, marginTop: 14 }}>
-            Models: {o.models.map((m) => `${m.model} (${m.n})`).join(", ") || "none yet"}
-          </div>
-        </section>
-      </div>
 
       <h2 className="ad-section-title">Categories</h2>
       <section className="ad-card">

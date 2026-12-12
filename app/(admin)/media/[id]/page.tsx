@@ -25,7 +25,7 @@ export default async function MediaItemPage({ params, searchParams }: PageProps<
       <div className="ad-page-head">
         <div>
           <h1>AI joke #{j.id}</h1>
-          <p>Posted {dateTime(j.created_at)} by {j.author_id ? <Link href={`/users/${j.author_id}`} className="ad-row-link">{fullName(j.first_name, j.last_name)}</Link> : "—"}</p>
+          <p>Posted {dateTime(j.created_at)} by {j.author_id ? fullName(j.first_name, j.last_name) : "—"}</p>
         </div>
         <DeleteButton id={j.id} ratings={ratings.length} matches={matches.length} />
       </div>
@@ -56,8 +56,7 @@ export default async function MediaItemPage({ params, searchParams }: PageProps<
               <dt>Stars</dt><dd><Stars value={j.rating_avg} count={j.rating_count} /></dd>
               <dt>Showdown</dt><dd>{j.elo ? <>{Math.round(j.elo)} Elo · {j.wins}–{j.losses}</> : <span className="ad-muted">unranked</span>}</dd>
               <dt>Model</dt><dd className="ad-mono">{j.model}</dd>
-              <dt>Chain</dt><dd>{j.chain_id ? <>{j.chain_name}</> : <span className="ad-muted">no chain</span>}</dd>
-              <dt>Ledger</dt><dd>{j.generation_id ? <><Link href="/media/generations">#{j.generation_id}</Link> · {dateTime(generation?.created_at)}</> : <span className="ad-muted">none (hand-entered or cleared)</span>}</dd>
+              <dt>Ledger</dt><dd>{j.generation_id ? <>#{j.generation_id} · {dateTime(generation?.created_at)}</> : <span className="ad-muted">none (hand-entered or cleared)</span>}</dd>
             </dl>
             {generation && (generation.candidates[0]?.setup !== j.setup || generation.candidates[0]?.punchline !== j.punchline) ? (
               <div style={{ marginTop: 14, fontSize: 13 }}>
@@ -74,7 +73,7 @@ export default async function MediaItemPage({ params, searchParams }: PageProps<
                 <tbody>
                   {ratings.map((r) => (
                     <tr key={r.user_id}>
-                      <td><Link href={`/users/${r.user_id}`}>{fullName(r.first_name, r.last_name)}</Link></td>
+                      <td>{fullName(r.first_name, r.last_name)}</td>
                       <td><span className="ad-stars__on">{"★".repeat(r.rating)}</span><span className="ad-stars__off">{"★".repeat(5 - r.rating)}</span></td>
                       <td className="ad-muted">{ago(r.updated_at)}</td>
                     </tr>

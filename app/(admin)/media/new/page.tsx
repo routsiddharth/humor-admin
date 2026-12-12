@@ -16,7 +16,7 @@ export default async function NewMediaPage() {
         <div>
           <h1>New AI joke</h1>
           <p>
-            Draft one with the same live chain as the public writers’ room, logged to the
+            Draft one with Gemini — the same prompt and model chain as the public Generate page, logged to the
             ledger — then edit and publish. Or fill the fields in by hand. It is posted under your name.
           </p>
         </div>

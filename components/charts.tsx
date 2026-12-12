@@ -3,7 +3,7 @@
 // shared <Tooltips /> via `data-tip`. Every chart ships a table view, because
 // two of the light-mode series colors sit below 3:1 against the surface.
 
-import type { CategoryRow, Critic, DayRow, Funnel, HeatCell, StarRow } from "@/lib/stats";
+import type { CategoryRow, DayRow, StarRow } from "@/lib/stats";
 import { fixed, fullName, niceMax, num, pct } from "@/lib/format";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -65,53 +65,6 @@ export function ActivityColumns({ days }: { days: DayRow[] }) {
   );
 }
 
-// ---------- when people show up: day × hour heatmap ----------
-
-export function Heatmap({ cells }: { cells: HeatCell[] }) {
-  const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
-  for (const c of cells) grid[c.dow - 1][c.hr] = c.n;
-  const max = Math.max(1, ...grid.flat());
-  const level = (n: number) => (n === 0 ? 0 : Math.max(1, Math.ceil((n / max) * 7)));
-  const hour = (h: number) => (h === 0 ? "12a" : h < 12 ? `${h}a` : h === 12 ? "12p" : `${h - 12}p`);
-
-  let peak = { dow: 0, hr: 0, n: 0 };
-  grid.forEach((row, d) => row.forEach((n, h) => { if (n > peak.n) peak = { dow: d, hr: h, n }; }));
-
-  return (
-    <div className="ad-chart">
-      <div className="ad-heat" role="img" aria-label={`Activity by weekday and hour. Busiest: ${DAYS[peak.dow]} ${hour(peak.hr)} with ${peak.n} actions.`}>
-        <span />
-        {Array.from({ length: 24 }, (_, h) => (
-          <span key={h} className="ad-heat__hr">{h % 6 === 0 ? hour(h) : ""}</span>
-        ))}
-        {grid.map((row, d) => (
-          <Row key={d} label={DAYS[d]}>
-            {row.map((n, h) => (
-              <span
-                key={h}
-                className="ad-heat__cell"
-                style={{ background: `var(--seq-${level(n)})` }}
-                data-tip={`${DAYS[d]} ${hour(h)}–${hour((h + 1) % 24)}\n${n} action${n === 1 ? "" : "s"}`}
-              />
-            ))}
-          </Row>
-        ))}
-      </div>
-      <div className="ad-toolbar" style={{ marginTop: 12, marginBottom: 0, justifyContent: "space-between" }}>
-        <span className="ad-muted" style={{ fontSize: 12.5 }}>
-          Peak: <strong style={{ color: "var(--text)" }}>{DAYS[peak.dow]} around {hour(peak.hr)}</strong> (Eastern)
-        </span>
-        <span className="ad-ramp">
-          0
-          <span className="ad-ramp__steps" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((l) => <span key={l} style={{ background: `var(--seq-${l})` }} />)}
-          </span>
-          {num(max)}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -127,6 +80,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const GROUPS = [
   { key: "human", label: "Human jokes", color: "var(--s-human)" },
   { key: "ai", label: "AI jokes", color: "var(--s-ai)" },
+  { key: "meme", label: "Memes", color: "var(--s-meme)" },
 ] as const;
 
 export function StarHistograms({ rows }: { rows: StarRow[] }) {
@@ -181,41 +135,15 @@ export function StarHistograms({ rows }: { rows: StarRow[] }) {
   );
 }
 
-// ---------- the AI pipeline: an ordinal funnel ----------
-
-export function FunnelBars({ funnel }: { funnel: Funnel }) {
-  const steps = [
-    { label: "Generated", n: funnel.generated, hint: "Calls to Gemini (every row in generations)" },
-    { label: "Posted", n: funnel.posted, hint: "Became an AI joke on the board" },
-    { label: "Rated", n: funnel.rated, hint: "Got at least one star rating" },
-    { label: "Won a match", n: funnel.won, hint: "Beat something in Showdown" },
-  ];
-  const max = Math.max(1, steps[0].n, steps[1].n);
-  return (
-    <div className="ad-hbars">
-      {steps.map((s, i) => (
-        <div key={s.label} className="ad-hbar" data-tip={`${s.label}: ${s.n}\n${s.hint}${i ? `\n${pct(s.n, steps[i - 1].n)} of the step before` : ""}`}>
-          <span className="ad-hbar__label">{s.label}</span>
-          <span className="ad-hbar__track">
-            <span className="ad-hbar__seg" style={{ width: `${(s.n / max) * 100}%`, minWidth: s.n ? 3 : 0, background: `var(--seq-${3 + i})`, borderRadius: "0 4px 4px 0" }} />
-          </span>
-          <span className="ad-hbar__val">
-            {num(s.n)}
-            {i ? <small>{pct(s.n, steps[i - 1].n)}</small> : null}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // ---------- categories: stacked horizontal bars ----------
 
 export function CategoryBars({ rows }: { rows: CategoryRow[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.human + r.ai));
+  const max = Math.max(1, ...rows.map((r) => r.human + r.ai + r.memes));
   const parts = [
     { key: "human", label: "Human", color: "var(--s-human)" },
     { key: "ai", label: "AI", color: "var(--s-ai)" },
+    { key: "memes", label: "Memes", color: "var(--s-meme)" },
   ] as const;
   return (
     <div className="ad-chart">
@@ -224,10 +152,10 @@ export function CategoryBars({ rows }: { rows: CategoryRow[] }) {
       </div>
       <div className="ad-hbars">
         {rows.map((r) => {
-          const total = r.human + r.ai;
+          const total = r.human + r.ai + r.memes;
           const segs = parts.filter((p) => r[p.key] > 0);
           return (
-            <div key={r.category} className="ad-hbar" data-tip={`${r.category}: ${total} jokes\n${r.human} human · ${r.ai} AI\nAvg ${r.avg_stars ? r.avg_stars.toFixed(2) + "★" : "unrated"}`}>
+            <div key={r.category} className="ad-hbar" data-tip={`${r.category}: ${total} posts\n${r.human} human · ${r.ai} AI · ${r.memes} memes\nAvg ${r.avg_stars ? r.avg_stars.toFixed(2) + "★" : "unrated"}`}>
               <span className="ad-hbar__label" title={r.category}>{r.category}</span>
               <span className="ad-hbar__track" style={{ width: `${(total / max) * 100}%` }}>
                 {segs.map((p) => (
@@ -243,50 +171,3 @@ export function CategoryBars({ rows }: { rows: CategoryRow[] }) {
   );
 }
 
-// ---------- the critic spectrum: one dot per rater ----------
-
-export function CriticStrip({ critics, siteAvg }: { critics: Critic[]; siteAvg: number | null }) {
-  if (!critics.length) return <p className="ad-empty">Nobody has rated two or more posts yet.</p>;
-  const x = (avg: number) => `${((avg - 1) / 4) * 100}%`;
-
-  // Nudge dots that would land on top of each other into alternate lanes.
-  const placed: { c: Critic; lane: number }[] = [];
-  for (const c of critics) {
-    const near = placed.filter((p) => Math.abs(p.c.avg - c.avg) < 0.12).length;
-    placed.push({ c, lane: near });
-  }
-  const laneY = (lane: number) => 36 + (lane === 0 ? 0 : (lane % 2 ? -1 : 1) * Math.ceil(lane / 2) * 13);
-
-  const harsh = critics[0];
-  const kind = critics[critics.length - 1];
-
-  return (
-    <div className="ad-chart">
-      <div className="ad-strip">
-        <div className="ad-strip__axis" />
-        {[1, 2, 3, 4, 5].map((s) => <span key={s} className="ad-strip__tick" style={{ left: x(s) }}>{s}★</span>)}
-        {siteAvg ? (
-          <div className="ad-strip__mean" style={{ left: x(siteAvg) }}><span>avg {siteAvg.toFixed(2)}</span></div>
-        ) : null}
-        {placed.map(({ c, lane }) => (
-          <span
-            key={c.id}
-            className="ad-strip__dot"
-            style={{ left: x(c.avg), top: laneY(lane) }}
-            data-tip={`${fullName(c.first_name, c.last_name)}\nGives ${c.avg.toFixed(2)}★ on average over ${c.n} ratings`}
-          />
-        ))}
-      </div>
-      <div className="ad-strip__ends">
-        <div>
-          <div className="ad-muted" style={{ fontSize: 12 }}>Harshest critic</div>
-          <div><strong>{fullName(harsh.first_name, harsh.last_name)}</strong> <span className="ad-muted ad-num">{harsh.avg.toFixed(2)}★ · {harsh.n}</span></div>
-        </div>
-        <div style={{ textAlign: "right" }}>
-          <div className="ad-muted" style={{ fontSize: 12 }}>Easiest crowd</div>
-          <div><strong>{fullName(kind.first_name, kind.last_name)}</strong> <span className="ad-muted ad-num">{kind.avg.toFixed(2)}★ · {kind.n}</span></div>
-        </div>
-      </div>
-    </div>
-  );
-}
